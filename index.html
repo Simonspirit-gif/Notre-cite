@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Notre coin à deux 💕</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<style>
+:root {
+  --bg: #0f0a1e; --card: #1a1228; --card2: #241a35;
+  --accent: #ff5c8a; --accent2: #a06cff;
+  --text: #fff; --muted: #b0a8c0;
+  --green: #4ade80; --red: #f87171;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; }
+body { background: linear-gradient(135deg, #0f0a1e, #1a1228); color: var(--text); min-height: 100vh; padding: 16px; }
+.hidden { display: none !important; }
+.container { max-width: 900px; margin: 0 auto; }
+h1 { font-size: 2rem; text-align: center; margin-bottom: 8px; background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.subtitle { text-align: center; color: var(--muted); margin-bottom: 24px; }
+.card { background: var(--card); border-radius: 16px; padding: 20px; margin-bottom: 16px; border: 1px solid #2a2040; }
+.btn { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; border: none; padding: 12px 20px; border-radius: 10px; cursor: pointer; font-size: 1rem; font-weight: 600; transition: transform 0.1s; }
+.btn:hover:not(:disabled) { transform: scale(1.02); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-secondary { background: var(--card2); border: 1px solid #3a2a50; }
+input[type="text"] { background: var(--card2); border: 1px solid #3a2a50; color: white; padding: 12px; border-radius: 8px; font-size: 1rem; width: 100%; margin-bottom: 12px; }
+input::placeholder { color: var(--muted); }
+.code-display { background: var(--card2); border: 2px dashed var(--accent); padding: 16px; border-radius: 12px; text-align: center; font-size: 2rem; letter-spacing: 8px; font-weight: bold; margin: 12px 0; font-family: monospace; }
+.game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.game-btn { background: var(--card2); border: 1px solid #3a2a50; color: white; padding: 20px; border-radius: 12px; cursor: pointer; text-align: center; transition: all 0.2s; }
+.game-btn:hover { border-color: var(--accent); transform: translateY(-2px); }
+.game-btn .emoji { font-size: 2.5rem; display: block; margin-bottom: 8px; }
+.chat-box { height: 250px; overflow-y: auto; background: var(--card2); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+.chat-msg { margin-bottom: 8px; word-wrap: break-word; }
+.chat-msg .who { font-weight: 600; color: var(--accent); }
+.chat-msg.mine { text-align: right; }
+.chat-msg.mine .who { color: var(--accent2); }
+.chat-input-row { display: flex; gap: 8px; }
+.chat-input-row input { margin-bottom: 0; flex: 1; }
+.quiz-question { font-size: 1.3rem; margin-bottom: 16px; font-weight: 600; }
+.quiz-options { display: flex; flex-direction: column; gap: 10px; }
+.quiz-option { background: var(--card2); border: 2px solid transparent; padding: 14px; border-radius: 10px; cursor: pointer; transition: all 0.2s; text-align: left; color: white; font-size: 1rem; }
+.quiz-option:hover:not(:disabled) { border-color: var(--accent); }
+.quiz-option.correct { background: rgba(74, 222, 128, 0.2); border-color: var(--green); }
+.quiz-option.wrong { background: rgba(248, 113, 113, 0.2); border-color: var(--red); }
+.quiz-option.chosen { border-color: var(--accent); }
+.quiz-option:disabled { cursor: default; }
+.scores { display: flex; justify-content: space-around; margin-bottom: 16px; }
+.score-item { text-align: center; }
+.score-item .num { font-size: 2rem; font-weight: bold; color: var(--accent); }
+.score-item .label { color: var(--muted); font-size: 0.9rem; }
+.status { text-align: center; color: var(--muted); margin: 12px 0; }
+.quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.joke-box { background: var(--card2); padding: 24px; border-radius: 12px; font-size: 1.1rem; line-height: 1.5; min-height: 100px; margin-bottom: 12px; }
+.joke-text { font-style: italic; }
+.joke-answer { margin-top: 12px; color: var(--accent); }
+@media (max-width: 600px) {
+  h1 { font-size: 1.5rem; }
+  .code-display { font-size: 1.5rem; letter-spacing: 4px; }
+  .quiz-question { font-size: 1.1rem; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- HOME -->
+<div id="screen-home">
+  <h1>💕 Notre coin à deux</h1>
+  <p class="subtitle">Un espace rien qu'à nous, même à distance</p>
+  <div class="card">
+    <h3 style="margin-bottom: 12px;">Ton prénom</h3>
+    <input type="text" id="name-input" placeholder="Ex: Alex" maxlength="20">
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+      <button class="btn" id="btn-create" style="flex: 1; min-width: 150px;">✨ Créer une partie</button>
+      <button class="btn btn-secondary" id="btn-show-join" style="flex: 1; min-width: 150px;">🔗 Rejoindre</button>
+    </div>
+    <div id="join-area" class="hidden" style="margin-top: 16px;">
+      <input type="text" id="code-input" placeholder="Code de la partie" maxlength="6" style="text-transform: uppercase;">
+      <button class="btn" id="btn-join" style="width: 100%;">🎯 Rejoindre</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOBBY -->
+<div id="screen-lobby" class="hidden">
+  <h1>💕 Notre coin à deux</h1>
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <h3>Salon <span id="lobby-role"></span></h3>
+      <span id="connection-status" class="status" style="margin: 0;">⏳ En attente...</span>
+    </div>
+    <div id="share-code-area">
+      <p style="color: var(--muted); margin-bottom: 8px;">Partage ce code à ton/ta partenaire :</p>
+      <div class="code-display" id="room-code-display">------</div>
+      <button class="btn btn-secondary" id="btn-copy-code" style="width: 100%; margin-bottom: 12px;">📋 Copier le code</button>
+    </div>
+  </div>
+  <div class="card" id="games-card">
+    <h3 style="margin-bottom: 12px;">🎮 Choisis un jeu</h3>
+    <div class="game-grid">
+      <button class="game-btn" data-game="music">
+        <span class="emoji">🎵</span><strong>Quiz Musique</strong>
+        <div style="color: var(--muted); font-size: 0.85rem; margin-top: 4px;">Testez votre culture musicale</div>
+      </button>
+      <button class="game-btn" data-game="series">
+        <span class="emoji">📺</span><strong>Quiz Séries</strong>
+        <div style="color: var(--muted); font-size: 0.85rem; margin-top: 4px;">Les meilleures séries TV</div>
+      </button>
+      <button class="game-btn" data-game="jokes">
+        <span class="emoji">😂</span><strong>Blagues</strong>
+        <div style="color: var(--muted); font-size: 0.85rem; margin-top: 4px;">Des blagues pour rigoler</div>
+      </button>
+      <button class="game-btn" data-game="truth">
+        <span class="emoji">💬</span><strong>Action ou Vérité</strong>
+        <div style="color: var(--muted); font-size: 0.85rem; margin-top: 4px;">Pour se découvrir</div>
+      </button>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom: 12px;">💬 Discussion</h3>
+    <div class="chat-box" id="chat-box"></div>
+    <div class="chat-input-row">
+      <input type="text" id="chat-input" placeholder="Écris un message..." maxlength="200">
+      <button class="btn" id="btn-send">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="screen-game" class="hidden">
+  <div class="card">
+    <div class="quiz-header">
+      <h3 id="game-title">🎮 Jeu</h3>
+      <button class="btn btn-secondary" id="btn-leave-game" style="padding: 8px 14px;">← Salon</button>
+    </div>
+    <div id="quiz-area" class="hidden">
+      <div class="scores">
+        <div class="score-item"><div class="num" id="score-me">0</div><div class="label" id="label-me">Moi</div></div>
+        <div class="score-item"><div class="num" id="score-them">0</div><div class="label" id="label-them">Elle/Lui</div></div>
+      </div>
+      <div class="status" id="question-progress">Question 1/10</div>
+      <div class="quiz-question" id="quiz-question-text"></div>
+      <div class="quiz-options" id="quiz-options"></div>
+      <div class="status" id="quiz-status"></div>
+      <button class="btn" id="btn-next-question" style="width: 100%; margin-top: 12px;" disabled>Question suivante</button>
+    </div>
+    <div id="jokes-area" class="hidden">
+      <div class="joke-box" id="joke-box"><div class="joke-text">Clique sur "Nouvelle blague" pour commencer !</div></div>
+      <button class="btn" id="btn-next-joke" style="width: 100%;">😂 Nouvelle blague</button>
+    </div>
+    <div id="truth-area" class="hidden">
+      <div class="joke-box" id="truth-box"><div class="joke-text">Choisis ton destin...</div></div>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn" id="btn-action" style="flex: 1;">💪 Action</button>
+        <button class="btn btn-secondary" id="btn-truth" style="flex: 1;">🤫 Vérité</button>
+      </div>
+    </div>
+    <div style="margin-top: 20px;">
+      <h4 style="margin-bottom: 8px;">💬 Discussion</h4>
+      <div class="chat-box" id="chat-box-game" style="height: 180px;"></div>
+      <div class="chat-input-row">
+        <input type="text" id="chat-input-game" placeholder="Message..." maxlength="200">
+        <button class="btn" id="btn-send-game">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+// ============ DATA ============
+const musicQuiz = [
+  { q: "Qui chante « Je veux » ?", options: ["Zaz", "Amir", "Stromae", "Angèle"], correct: 0 },
+  { q: "Quel groupe a créé « Bohemian Rhapsody » ?", options: ["The Beatles", "Queen", "Led Zeppelin", "Pink Floyd"], correct: 1 },
+  { q: "Qui interprète « Diamonds » ?", options: ["Beyoncé", "Rihanna", "Lady Gaga", "Adele"], correct: 1 },
+  { q: "Quel album de Michael Jackson contient « Billie Jean » ?", options: ["Bad", "Thriller", "Off the Wall", "Dangerous"], correct: 1 },
+  { q: "Qui chante « Shape of You » ?", options: ["Ed Sheeran", "Justin Bieber", "Bruno Mars", "Sam Smith"], correct: 0 },
+  { q: "Qui a rendu célèbre « La Vie en rose » ?", options: ["Dalida", "Édith Piaf", "Barbara", "France Gall"], correct: 1 },
+  { q: "Qui chante « Waka Waka » ?", options: ["Jennifer Lopez", "Beyoncé", "Shakira", "Pitbull"], correct: 2 },
+  { q: "Qui interprète « Rolling in the Deep » ?", options: ["Adele", "Amy Winehouse", "Duffy", "Jessie J"], correct: 0 },
+  { q: "Quel groupe a fait « Let It Be » ?", options: ["The Rolling Stones", "The Beatles", "The Who", "ABBA"], correct: 1 },
+  { q: "Qui chante « Dernière Danse » ?", options: ["Louane", "Indila", "Christine and the Queens", "Clara Luciani"], correct: 1 }
+];
+
+const seriesQuiz = [
+  { q: "Dans Stranger Things, comment s'appelle le monde parallèle ?", options: ["Le Monde à l'Envers", "Le Royaume Obscur", "Le Monde Inversé", "Le Monde Noir"], correct: 0 },
+  { q: "Combien d'amis principaux dans Friends ?", options: ["4", "5", "6", "7"], correct: 2 },
+  { q: "Quelle série a pour héros Walter White ?", options: ["Better Call Saul", "Breaking Bad", "Ozark", "Narcos"], correct: 1 },
+  { q: "Dans Game of Thrones, quelle maison a le loup comme emblème ?", options: ["Lannister", "Targaryen", "Stark", "Baratheon"], correct: 2 },
+  { q: "Dans Squid Game, quel est le premier jeu ?", options: ["1, 2, 3 Soleil", "La corde à sauter", "Le tir à la corde", "Les billes"], correct: 0 },
+  { q: "Qui joue Eleven dans Stranger Things ?", options: ["Millie Bobby Brown", "Sadie Sink", "Finn Wolfhard", "Natalia Dyer"], correct: 0 },
+  { q: "Quel est le métier de Ross dans Friends ?", options: ["Cuisinier", "Paléontologue", "Avocat", "Professeur"], correct: 1 },
+  { q: "Comment s'appelle le café dans Friends ?", options: ["Central Park", "Central Perk", "Café Friends", "Chez Gunther"], correct: 1 },
+  { q: "Qui est le patron dans The Office (US) ?", options: ["Dwight Schrute", "Jim Halpert", "Michael Scott", "Pam Beesly"], correct: 2 },
+  { q: "Dans Money Heist, quel est le surnom du professeur ?", options: ["El Profesor", "El Maestro", "El Jefe", "El Lider"], correct: 0 }
+];
+
+const jokes = [
+  { q: "Pourquoi les plongeurs plongent-ils toujours en arrière et jamais en avant ?", a: "Parce que sinon ils tombent dans le bateau !" },
+  { q: "Que dit une imprimante dans l'eau ?", a: "J'ai papier !" },
+  { q: "Pourquoi les canards sont-ils toujours à l'heure ?", a: "Parce qu'ils sont dans l'étang !" },
+  { q: "Que fait une fraise sur un cheval ?", a: "Tagada tagada !" },
+  { q: "Quel est le comble pour un électricien ?", a: "De ne pas être au courant !" },
+  { q: "Que dit un oignon quand il se cogne ?", a: "Aïe !" },
+  { q: "Quelle est la différence entre un jardin et une pomme de terre ?", a: "Le jardin c'est bien, la pomme de terre c'est patate !" },
+  { q: "Pourquoi les scientifiques ne se méfient-ils pas des atomes ?", a: "Parce qu'ils constituent la matière !" },
+  { q: "Que crie une tomate qui traverse la route ?", a: "Venez m'aider, je suis en purée !" },
+  { q: "Quel est le sport préféré des végétariens ?", a: "Le lancer de steak !" },
+  { q: "Comment appelle-t-on un boomerang qui ne revient pas ?", a: "Un stick !" },
+  { q: "Pourquoi les poissons n'aiment-ils pas le tennis ?", a: "Parce qu'ils ont peur des filets !" }
+];
+
+const actions = [
+  "Fais 10 pompes !", "Imite un animal au choix pendant 30 secondes.",
+  "Chante le refrain de ta chanson préférée.", "Envoie un emoji au hasard à un ami.",
+  "Fais une déclaration d'amour exagérée.", "Danse pendant 15 secondes sans musique.",
+  "Fais une grimace à la caméra.", "Imite ton/ta partenaire pendant 20 secondes.",
+  "Raconte une blague nulle.", "Dis un compliment sincère à ton/ta partenaire."
+];
+
+const truths = [
+  "Quel est ton plus grand rêve ?", "Quelle est ta pire honte ?",
+  "Quel est ton premier souvenir de nous deux ?", "Qu'est-ce qui te plaît le plus chez moi ?",
+  "Quelle est ta plus grande peur ?", "Quel est ton film préféré et pourquoi ?",
+  "Quel est le plus beau compliment que tu aies reçu ?", "Quelle est la chose la plus folle que tu aies faite ?",
+  "Si tu pouvais voyager n'importe où, ce serait où ?", "Quelle est ta chanson préférée et pourquoi ?"
+];
+
+// ============ STATE ============
+let peer = null, conn = null;
+let isHost = false, roomCode = null, myName = "", partnerName = "Partenaire";
+let isConnected = false, gameMode = null;
+let currentQuiz = null, currentQ = 0, myAnswer = null, theirAnswer = null;
+let myScore = 0, theirScore = 0, quizFinished = false;
+
+// ============ UTILS ============
+const $ = id => document.getElementById(id);
+function show(screen) { ['screen-home','screen-lobby','screen-game'].forEach(s => $(s).classList.toggle('hidden', s !== screen)); }
+function generateCode() { const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let o=''; for(let i=0;i<6;i++) o+=c[Math.floor(Math.random()*c.length)]; return o; }
+function send(d) { if (conn && conn.open) conn.send(d); }
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function addChat(boxId, who, msg, mine) {
+  const box = $(boxId);
+  const div = document.createElement('div');
+  div.className = 'chat-msg' + (mine ? ' mine' : '');
+  div.innerHTML = `<span class="who">${escapeHtml(who)}:</span> ${escapeHtml(msg)}`;
+  box.appendChild(div); box.scrollTop = box.scrollHeight;
+}
+
+// ============ CONNECTION ============
+function initHost() {
+  isHost = true;
+  roomCode = generateCode();
+  myName = $('name-input').value.trim();
+  $('room-code-display').textContent = roomCode;
+  $('lobby-role').textContent = '(Hôte)';
+  $('label-me').textContent = myName;
+  show('screen-lobby');
+  peer = new Peer('cocoon-' + roomCode, { debug: 1 });
+  peer.on('open', () => $('connection-status').textContent = '⏳ En attente de connexion...');
+  peer.on('connection', c => { conn = c; setupConn(); });
+  peer.on('error', e => {
+    if (e.type === 'unavailable-id') { alert("Ce code est déjà utilisé, réessaie."); location.reload(); }
+    else if (e.type !== 'peer-unavailable') $('connection-status').textContent = '⚠️ Erreur: ' + e.type;
+  });
+}
+
+function initJoin() {
+  isHost = false;
+  const code = $('code-input').value.trim().toUpperCase();
+  if (!code) return alert('Entre un code !');
+  myName = $('name-input').value.trim();
+  roomCode = code;
+  $('lobby-role').textContent = '(Invité)';
+  $('share-code-area').classList.add('hidden');
+  $('label-me').textContent = myName;
+  show('screen-lobby');
+  $('connection-status').textContent = '⏳ Connexion...';
+  peer = new Peer({ debug: 1 });
+  peer.on('open', () => {
+    conn = peer.connect('cocoon-' + code, { reliable: true });
+    setupConn();
+  });
+  peer.on('error', e => {
+    if (e.type === 'peer-unavailable') $('connection-status').textContent = '❌ Code introuvable.';
+    else $('connection-status').textContent = '⚠️ Erreur: ' + e.type;
+  });
+}
+
+function setupConn() {
+  conn.on('open', () => {
+    isConnected = true;
+    $('connection-status').textContent = '✅ Connecté !';
+    $('connection-status').style.color = '#4ade80';
+    send({ type: 'hello', name: myName });
+  });
+  conn.on('data', handleData);
+  conn.on('close', () => {
+    isConnected = false;
+    $('connection-status').textContent = '❌ Déconnecté';
+    $('connection-status').style.color = '#f87171';
+  });
+}
+
+function handleData(data) {
+  switch (data.type) {
+    case 'hello':
+      partnerName = data.name;
+      $('label-them').textContent = partnerName;
+      $('connection-status').textContent = `✅ Connecté à ${partnerName} !`;
+      break;
+    case 'chat':
+      addChat('chat-box', partnerName, data.msg, false);
+      addChat('chat-box-game', partnerName, data.msg, false);
+      break;
+    case 'game-start':
+      startGameLocal(data.game);
+      break;
+    case 'quiz-answer':
+      if (data.qIdx !== currentQ) return;
+      theirAnswer = data.answer;
+      if (theirAnswer === currentQuiz[currentQ].correct) theirScore++;
+      renderQuiz();
+      break;
+    case 'quiz-next':
+      currentQ = data.qIdx; myAnswer = null; theirAnswer = null;
+      renderQuiz();
+      break;
+    case 'quiz-end':
+      quizFinished = true;
+      showResults();
+      break;
+    case 'game-leave':
+      leaveGameLocal();
+      break;
+    case 'joke-next':
+      showJoke(data.idx);
+      break;
+    case 'truth-next':
+      showTruth(data.kind, data.idx);
+      break;
+  }
+}
+
+// ============ GAMES ============
+function chooseGame(game) {
+  send({ type: 'game-start', game });
+  startGameLocal(game);
+}
+
+function startGameLocal(game) {
+  gameMode = game; myAnswer = null; theirAnswer = null; quizFinished = false;
+  show('screen-game');
+  $('quiz-area').classList.add('hidden');
+  $('jokes-area').classList.add('hidden');
+  $('truth-area').classList.add('hidden');
+
+  if (game === 'music' || game === 'series') {
+    currentQuiz = game === 'music' ? musicQuiz : seriesQuiz;
+    currentQ = 0; myScore = 0; theirScore = 0;
+    $('game-title').textContent = game === 'music' ? '🎵 Quiz Musique' : '📺 Quiz Séries';
+    $('quiz-area').classList.remove('hidden');
+    renderQuiz();
+  } else if (game === 'jokes') {
+    $('game-title').textContent = '😂 Blagues';
+    $('jokes-area').classList.remove('hidden');
+    showJoke(0);
+  } else if (game === 'truth') {
+    $('game-title').textContent = '💬 Action ou Vérité';
+    $('truth-area').classList.remove('hidden');
+    $('truth-box').innerHTML = '<div class="joke-text">Choisis ton destin...</div>';
+  }
+}
+
+function renderQuiz() {
+  const q = currentQuiz[currentQ];
+  $('score-me').textContent = myScore;
+  $('score-them').textContent = theirScore;
+  $('question-progress').textContent = `Question ${currentQ + 1}/${currentQuiz.length}`;
+  $('quiz-question-text').textContent = q.q;
+  const opts = $('quiz-options'); opts.innerHTML = '';
+  const bothAnswered = myAnswer !== null && theirAnswer !== null;
+
+  q.options.forEach((opt, i) => {
+    const btn = d
